@@ -17,7 +17,7 @@ Vraag wat nog ontbreekt in één keer, met voorstellen als standaard:
 ## 2. Bestanden aanmaken
 
 Kopieer de templates uit de plugin en vervang overal de placeholders. Laad eerst de skills
-`stack-voorkeuren`, `docker-traefik`, `release-deploy`, `database-migraties` en `design-richtlijnen`.
+`stack-voorkeuren`, `docker-traefik`, `release-deploy`, `database-migraties`, `design-richtlijnen` en `logo-stijl`.
 
 | Bron (`${CLAUDE_PLUGIN_ROOT}/...`) | Doel |
 |---|---|
@@ -39,6 +39,9 @@ Kopieer de templates uit de plugin en vervang overal de placeholders. Laad eerst
 Bouw daarna een minimale, werkende basis:
 - `client/`: Vite + React + TypeScript met gewone CSS (`tokens.css` plus een stylesheet volgens `components.css`, zie `design-richtlijnen`), light/dark-wissel (systeemvoorkeur + keuze in localStorage), de app-shell uit `design-richtlijnen/patterns.md`, één startpagina die
   `/api/health` aanroept, en Vitest met één test. Figtree via `@fontsource/figtree` (400/500/600/700).
+  Een favicon volgens de skill `logo-stijl` (eerste letter van de appnaam, standaardvorm `square`),
+  geëxporteerd naar `client/public/` en gekoppeld in `index.html`. Bied daarna rondes van drie
+  varianten aan als de gebruiker het logo wil verfijnen.
 - `server/`: `GET /api/health` (geeft `{ status: "ok", version }`, met `version` uit `APP_VERSION` en anders `package.json`), databaseverbinding via de
   `DB_*`-variabelen, een migratierunner (`runMigrations`, zie `database-migraties`) die vóór het luisteren draait,
   een lege `migrations/` met een README, en één test.

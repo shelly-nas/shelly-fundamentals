@@ -26,7 +26,9 @@ plugins/shelly-fundamentals/
 │   ├── testen/                        test-first, 80% coverage (Vitest, node --test, pytest)
 │   ├── verificatie/                   typecheck, lint, tests en build voor "klaar"
 │   ├── shelly-review/                 review op beveiliging, correctheid en de shelly-afspraken
-│   └── design-richtlijnen/            Web App Template: tokens, componenten (CSS), patronen, optioneel MUI-thema
+│   ├── design-richtlijnen/            Web App Template: tokens, componenten (CSS), patronen, optioneel MUI-thema
+│   └── logo-stijl/                    logo/favicon: wit object, zwarte rand en 3D-rand, beitelstift-letter
+│       └── scripts/logo.py            maakt SVG, vergelijkingsplaten en de complete faviconset
 ├── commands/nieuwe-app.md             /nieuwe-app: zet een complete app op
 ├── commands/klaar.md                  /klaar: verificatie, review, commit en PR
 └── app-template/                      CLAUDE.md en .claude/settings.json voor app-repo's
