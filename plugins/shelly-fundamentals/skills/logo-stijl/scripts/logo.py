@@ -138,8 +138,58 @@ def card_parts(w=400, h=252):
     return body, unary_union(ink)
 
 
-def make_layers(kind, hole=True, fan="-30,-15,0", pivot="36,282"):
+def note_parts(kind="wavy", w=330, h=176):
+    """Bankbiljet rond (0,0): (vlak, zwarte details). 'wavy' = golvende randen, 'folded' = ezelsoor."""
+    line = 7
+    if kind == "wavy":
+        xs = np.linspace(-w / 2, w / 2, 80)
+        wave = lambda x: 8 * np.sin(2 * np.pi * (x + w / 2) / (w / 3))
+        top = [(x, -h / 2 + wave(x)) for x in xs]
+        bot = [(x, h / 2 + wave(x)) for x in xs[::-1]]
+        body = Polygon(top + bot).buffer(6, join_style=1)
+        flap = None
+    else:
+        f = 64
+        body = Polygon([(-w/2, -h/2), (w/2 - f, -h/2), (w/2, -h/2 + f), (w/2, h/2), (-w/2, h/2)]).buffer(6, join_style=1)
+        flap = Polygon([(w/2 - f, -h/2), (w/2 - f, -h/2 + f), (w/2, -h/2 + f)]).buffer(4, join_style=1)
+    ring = Point(0, -18).buffer(40, 64)
+    ink = [ring.difference(ring.buffer(-line)),
+           Point(-w/2 + 40, -h/2 + 38).buffer(13, 32), Point(-w/2 + 40, h/2 - 38).buffer(13, 32)]
+    if flap is not None:
+        ink.append(flap.difference(flap.buffer(-line)))
+    return body, unary_union(ink)
+
+
+def coin_parts(r=60):
+    line = 7
+    body = Point(0, 0).buffer(r, 96)
+    inner = Point(0, 0).buffer(r - 16, 96)
+    return body, inner.difference(inner.buffer(-line))
+
+
+def make_layers(kind, hole=True, fan="-30,-15,0", pivot="36,282", note="wavy", coins=3, stack=False):
     """Lagen van achter naar voor: [(vlak, gaten, zwarte details)]. Gewone vormen hebben één laag."""
+    if kind == "money":  # pas vooraan, met daarachter een biljet en munten
+        cb, ci = card_parts()
+        nb, ni = note_parts(note)
+        nb, ni = (affinity.translate(affinity.rotate(g, -16, origin=(0, 0)), 150, -64) for g in (nb, ni))
+        parts = [(nb, ni)]
+        if stack:  # muntstapel van opzij, van onder naar boven
+            for j in reversed(range(coins)):  # bovenste munt achteraan, zodat elke rand zichtbaar blijft
+                y = -20 - j * 46
+                b = _rr(330, y - 24, 476, y + 24, 23)
+                parts.append((b, Polygon()))
+        else:
+            for x, y in [(300, -74), (384, -50), (448, 14)][:coins]:
+                b, i = coin_parts(56)
+                parts.append((affinity.translate(b, x, y), affinity.translate(i, x, y)))
+        parts.append((cb, ci))
+        allb = unary_union([p[0] for p in parts])
+        minx, miny, maxx, maxy = allb.bounds
+        k = 400 / max(maxx - minx, maxy - miny)
+        dx, dy = 256 - (minx + maxx) / 2 * k, 256 - (miny + maxy) / 2 * k
+        fit = lambda g: affinity.translate(affinity.scale(g, k, k, origin=(0, 0)), dx, dy)
+        return [(fit(b), [], fit(i)) for b, i in parts]
     if kind not in ("card", "cards"):
         body, holes = make_shape(kind, hole)
         return [(body, holes, Polygon())]
@@ -285,8 +335,8 @@ def to_path(g):
 
 def build(letter="B", shape="tag", font=None, outline=18, depth=24, rim=4, letter_size=0.66,
           nib=0.30, angle=22, tilt=7, overshoot=0.04, hole=True, ink=INK, paper=PAPER,
-          fan="-30,-15,0", pivot="36,282"):
-    layers = make_layers(shape, hole, fan, pivot)
+          fan="-30,-15,0", pivot="36,282", note="wavy", coins=3, stack=False):
+    layers = make_layers(shape, hole, fan, pivot, note, coins, stack)
     paths, backs = [], []
     for i, (body, holes, details) in enumerate(layers):
         solid = Polygon(body.exterior)
@@ -358,7 +408,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render")
-    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "cards", "safe"])
+    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "cards", "money", "safe"])
     r.add_argument("--font", help="woff/ttf/otf in plaats van de beitelstift-letter")
     r.add_argument("--nib", type=float, default=0.30, help="breedte stiftpunt t.o.v. letterhoogte")
     r.add_argument("--angle", type=float, default=22, help="hoek van de stiftpunt in graden")
@@ -368,6 +418,9 @@ def main():
     r.add_argument("--outline", type=float, default=18); r.add_argument("--depth", type=float, default=24)
     r.add_argument("--fan", default="-30,-15,0", help="cards: per pas hoek of hoek/dx/dy, van achter naar voor")
     r.add_argument("--pivot", default="36,282", help="cards: draaipunt in kaartcoordinaten (pas = 400x252)")
+    r.add_argument("--note", default="wavy", choices=["wavy", "folded"], help="money: soort biljet")
+    r.add_argument("--coins", type=int, default=3, choices=[0, 1, 2, 3], help="money: aantal munten")
+    r.add_argument("--stack", action="store_true", help="money: munten als stapel van opzij")
     r.add_argument("--no-hole", action="store_true"); r.add_argument("--ink", default=INK); r.add_argument("--paper", default=PAPER)
     r.add_argument("-o", "--out", required=True)
     s = sub.add_parser("sheet"); s.add_argument("svgs", nargs="+"); s.add_argument("--labels", nargs="*"); s.add_argument("-o", "--out", required=True)
@@ -376,7 +429,7 @@ def main():
     if a.cmd == "render":
         svg = build(a.letter, a.shape, a.font, a.outline, a.depth, letter_size=a.letter_size, nib=a.nib,
                     angle=a.angle, tilt=a.tilt, overshoot=a.overshoot, hole=not a.no_hole, ink=a.ink, paper=a.paper,
-                    fan=a.fan, pivot=a.pivot)
+                    fan=a.fan, pivot=a.pivot, note=a.note, coins=a.coins, stack=a.stack)
         open(a.out, "w").write(svg)
     elif a.cmd == "sheet":
         labels = a.labels or [os.path.basename(p) for p in a.svgs]
