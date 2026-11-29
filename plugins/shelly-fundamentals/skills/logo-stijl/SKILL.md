@@ -51,7 +51,7 @@ pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fo
    python3 $S sheet i1-1.svg i1-2.svg i1-3.svg --labels "1 Spaarvarken" "2 Portemonnee" "3 Kluis" -o icoon-ronde1.png
    ```
    Beschikbare vormen: `tag` (aanbiedingen, prijzen), `bag` (boodschappen, winkelen), `square`
-   (algemeen, Notion-achtig), `circle` (munten, status), `piggy` (sparen), `wallet` (uitgaven,
+   (algemeen, Notion-achtig), `circle` (munten, status), `piggy` (sparen; details met `--detail eye,slot,ear,coin`), `wallet` (uitgaven,
    betalen), `card` (bankpas met chip, kaartnummer en logo), `cards` (waaier van passen; schik ze met `--fan` en `--pivot`), `money` (pas met daarachter een biljet en munten: `--note wavy|folded`, `--coins 0-3`, `--stack`), `safe` (bewaren, beveiliging). Heeft de app al een icoon (bijvoorbeeld uit MUI),
    begin dan daarmee en voeg het als vorm toe. Past geen van deze, voeg dan een nieuwe vorm toe in
    `make_shape()` in `scripts/logo.py`: een simpel, gevuld silhouet uit Font Awesome Free of

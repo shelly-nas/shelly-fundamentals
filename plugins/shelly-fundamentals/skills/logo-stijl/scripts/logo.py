@@ -115,7 +115,7 @@ def piggy_shape(slot=True):
     minx, miny, maxx, maxy = body.bounds
     body = affinity.translate(body, 256 - (minx + maxx) / 2, 256 - (miny + maxy) / 2)
     holes = []
-    if slot:  # muntsleuf op de rug, achter het oor (het varken kijkt naar rechts)
+    if slot is True:  # muntsleuf op de rug, achter het oor (het varken kijkt naar rechts)
         holes = [box(150, 140, 246, 164).buffer(10, join_style=1)]
     return body, holes
 
@@ -167,8 +167,34 @@ def coin_parts(r=60):
     return body, inner.difference(inner.buffer(-line))
 
 
-def make_layers(kind, hole=True, fan="-30,-15,0", pivot="36,282", note="wavy", coins=3, stack=False):
+def piggy_layers(hole=True, detail=""):
+    """Spaarvarken met optionele details: eye (oog), slot (sleuf als zwarte streep), ear (oorlijn),
+    coin (munt die half in de sleuf zakt)."""
+    d = set(filter(None, detail.split(",")))
+    body, holes = piggy_shape(hole and "slot" not in d)
+    for h in holes:
+        body = body.difference(h)
+    line = 12
+    ink = []
+    if "eye" in d:
+        ink.append(Point(338, 214).buffer(15, 48))
+    if "slot" in d:
+        ink.append(box(160, 146, 240, 146 + line).buffer(line / 2, join_style=1))
+    if "ear" in d:
+        ink.append(LineString([(312, 178), (330, 150)]).buffer(line / 2, cap_style=1))
+    layers = []
+    if "coin" in d:
+        cb, ci = coin_parts(58)
+        cb, ci = (affinity.translate(g, 200, 74) for g in (cb, ci))
+        layers.append((cb, [], ci))
+    layers.append((body, holes, unary_union(ink) if ink else Polygon()))
+    return layers
+
+
+def make_layers(kind, hole=True, fan="-30,-15,0", pivot="36,282", note="wavy", coins=3, stack=False, detail=""):
     """Lagen van achter naar voor: [(vlak, gaten, zwarte details)]. Gewone vormen hebben één laag."""
+    if kind == "piggy":
+        return piggy_layers(hole, detail)
     if kind == "money":  # pas vooraan, met daarachter een biljet en munten
         cb, ci = card_parts()
         nb, ni = note_parts(note)
@@ -335,8 +361,8 @@ def to_path(g):
 
 def build(letter="B", shape="tag", font=None, outline=18, depth=24, rim=4, letter_size=0.66,
           nib=0.30, angle=22, tilt=7, overshoot=0.04, hole=True, ink=INK, paper=PAPER,
-          fan="-30,-15,0", pivot="36,282", note="wavy", coins=3, stack=False):
-    layers = make_layers(shape, hole, fan, pivot, note, coins, stack)
+          fan="-30,-15,0", pivot="36,282", note="wavy", coins=3, stack=False, detail=""):
+    layers = make_layers(shape, hole, fan, pivot, note, coins, stack, detail)
     paths, backs = [], []
     for i, (body, holes, details) in enumerate(layers):
         solid = Polygon(body.exterior)
@@ -421,6 +447,7 @@ def main():
     r.add_argument("--note", default="wavy", choices=["wavy", "folded"], help="money: soort biljet")
     r.add_argument("--coins", type=int, default=3, choices=[0, 1, 2, 3], help="money: aantal munten")
     r.add_argument("--stack", action="store_true", help="money: munten als stapel van opzij")
+    r.add_argument("--detail", default="", help="piggy: komma-lijst van eye, slot, ear, coin")
     r.add_argument("--no-hole", action="store_true"); r.add_argument("--ink", default=INK); r.add_argument("--paper", default=PAPER)
     r.add_argument("-o", "--out", required=True)
     s = sub.add_parser("sheet"); s.add_argument("svgs", nargs="+"); s.add_argument("--labels", nargs="*"); s.add_argument("-o", "--out", required=True)
@@ -429,7 +456,7 @@ def main():
     if a.cmd == "render":
         svg = build(a.letter, a.shape, a.font, a.outline, a.depth, letter_size=a.letter_size, nib=a.nib,
                     angle=a.angle, tilt=a.tilt, overshoot=a.overshoot, hole=not a.no_hole, ink=a.ink, paper=a.paper,
-                    fan=a.fan, pivot=a.pivot, note=a.note, coins=a.coins, stack=a.stack)
+                    fan=a.fan, pivot=a.pivot, note=a.note, coins=a.coins, stack=a.stack, detail=a.detail)
         open(a.out, "w").write(svg)
     elif a.cmd == "sheet":
         labels = a.labels or [os.path.basename(p) for p in a.svgs]
