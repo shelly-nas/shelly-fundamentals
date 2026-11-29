@@ -66,7 +66,8 @@ pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fo
 2. **Fase 2 – het onderscheidende element.** Zet op het gekozen icoon drie verschillende
    elementen, bijvoorbeeld:
    - de eerste letter van de appnaam (`--letter F`);
-   - een klein symbool dat bij de app past, als extra vorm getekend;
+   - een getekend symbool: `--letter €` (euro) of `--letter ↗` (stijgende lijn); voeg een nieuw
+     symbool toe in `symbol()` in `scripts/logo.py`;
    - een detail aan het icoon zelf (een munt boven de sleuf, een extra gat), zonder letter.
    Verfijn daarna het gekozen element, één ding per ronde. Voor een letter:
    - stiftpunt: `--nib` (0.26 dun … 0.34 dik), `--angle` (20–30°)

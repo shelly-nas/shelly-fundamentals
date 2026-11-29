@@ -341,6 +341,22 @@ def font_letter(ch, font_path):
     return affinity.scale(g, 1, -1, origin=(0, 0))  # font-y omhoog -> svg-y omlaag
 
 
+def symbol(ch, tilt=7):
+    """Getekende symbolen in plaats van een letter: € (euro) en ↗ (stijgende lijn)."""
+    if ch == "€":
+        ring = Point(0, 0).buffer(1, 96).difference(Point(0, 0).buffer(0.7, 96))
+        ring = ring.difference(Polygon([(0, 0), (2, -1.15), (2, 1.15)]))
+        bars = [box(-1.3, y - 0.08, 0.25, y + 0.08) for y in (-0.2, 0.2)]
+        g = unary_union([ring, *bars])
+    elif ch == "↗":
+        pts = [(-1, 0.55), (-0.35, -0.1), (0.05, 0.3), (0.72, -0.37)]
+        g = unary_union([LineString(pts).buffer(0.13, cap_style=1, join_style=1),
+                         Polygon([(0.38, -0.62), (1, -0.65), (0.97, -0.03)]).buffer(0.04, join_style=1)])
+    else:
+        return None
+    return affinity.skew(g, -tilt, 0, origin=(0, 0))
+
+
 def place(glyph, center, height):
     b = glyph.bounds; s = height / (b[3] - b[1])
     g = affinity.scale(glyph, s, s, origin=(0, 0)); b = g.bounds
@@ -378,9 +394,11 @@ def build(letter="B", shape="tag", font=None, outline=18, depth=24, rim=4, lette
             # letter op het 'zwaartepunt' van de vorm zonder gaten-zone (pole of inaccessibility)
             inner = body.buffer(-outline * 0.5)
             for h in holes: inner = inner.difference(h.buffer(28))
+            if not details.is_empty: inner = inner.difference(details.buffer(28))  # oog, sleuf
             if inner.geom_type == "MultiPolygon": inner = max(inner.geoms, key=lambda p: p.area)
             c = polylabel(inner, 1.0); r = inner.exterior.distance(c)
-            glyph = font_letter(letter, font) if font else chisel_letter(letter, nib, angle, tilt, overshoot)
+            if shape == "piggy": c, r = Point(222, 300), 92  # midden van de buik, los van oog en sleuf
+            glyph = symbol(letter, tilt) or (font_letter(letter, font) if font else chisel_letter(letter, nib, angle, tilt, overshoot))
             glyph = place(glyph, (c.x, c.y), 2 * r * letter_size)
         back, front, ink_front = (g.difference(see) for g in (back, body, unary_union([rims, details, glyph])))
         paths += [(ink, back), (paper, front), (ink, ink_front)]
@@ -434,7 +452,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render")
-    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "cards", "money", "safe"])
+    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon; € of ↗ = getekend symbool'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "cards", "money", "safe"])
     r.add_argument("--font", help="woff/ttf/otf in plaats van de beitelstift-letter")
     r.add_argument("--nib", type=float, default=0.30, help="breedte stiftpunt t.o.v. letterhoogte")
     r.add_argument("--angle", type=float, default=22, help="hoek van de stiftpunt in graden")
