@@ -5,7 +5,7 @@
 Subcommando's:
   render   één SVG maken
   sheet    vergelijkingsplaat (16 px, 32 px, vergroot en groot) van meerdere SVG's
-  export   complete faviconset (svg, ico, png's) + zip
+  export   complete faviconset (svg, ico, png's; app-iconen op wit) + zip
 
 Voorbeelden:
   python3 logo.py render --letter B --shape tag -o favicon.svg
@@ -437,11 +437,25 @@ def sheet(svgs, labels, out, bg=(255, 255, 255, 255)):
     im.save(out)
 
 
+def app_icon(svg, size, scale=0.8, bg=(255, 255, 255, 255)):
+    """App-icoon: het logo op `scale` van de grootte, midden op een ondoorzichtig wit vlak.
+    iOS vult een transparant icoon met zwart en rondt de hoeken af; Android maskeert een maskable
+    icoon tot een cirkel (veilige zone 80%)."""
+    from PIL import Image
+    im = Image.new("RGBA", (size, size), bg)
+    logo = png(svg, round(size * scale)); o = (size - logo.width) // 2
+    im.alpha_composite(logo, (o, o))
+    return im.convert("RGB")
+
+
 def export(svg, outdir):
     os.makedirs(outdir, exist_ok=True)
     open(os.path.join(outdir, "favicon.svg"), "w").write(svg)
-    for s in (16, 32, 48, 180, 192, 512):
+    for s in (16, 32, 48):
         png(svg, s).save(os.path.join(outdir, f"favicon-{s}.png"))
+    for s in (180, 192, 512):
+        app_icon(svg, s).save(os.path.join(outdir, f"favicon-{s}.png"))
+        if s != 180: app_icon(svg, s, scale=0.6).save(os.path.join(outdir, f"favicon-maskable-{s}.png"))
     png(svg, 512).save(os.path.join(outdir, "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
     with zipfile.ZipFile(os.path.join(outdir, "favicon.zip"), "w") as z:
         for f in sorted(os.listdir(outdir)):

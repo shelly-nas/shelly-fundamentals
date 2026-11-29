@@ -23,8 +23,12 @@ in de tabbalk en op een telefoon. Het voorbeeld is baskit: `reference/baskit-fav
   aan het icoon zelf kan ook. Een letter is met de hand geletterd als met een **beitelstift** (platte punt, zoals op oude handgeschreven
   aanbiedingsborden): dikke neerhalen, dunne dwarshalen, iets schuin (7°) en de lijnen schieten
   een fractie door.
-- **Kleuren**: alleen zwart en wit, transparante achtergrond. Een accentkleur alleen als de
-  gebruiker erom vraagt (`--ink` / `--paper`).
+- **Kleuren**: alleen zwart en wit. Een accentkleur alleen als de gebruiker erom vraagt
+  (`--ink` / `--paper`).
+- **Achtergrond**: het tabbladicoon (`favicon.svg`, `.ico`, 16/32/48 px) is transparant. Een
+  **app-icoon** (apple-touch-icon, manifest-iconen) heeft altijd een **ondoorzichtige witte
+  achtergrond** met het zwarte logo erop, zoals Baskit. iOS vult een transparant icoon met zwart,
+  waardoor het logo als wit object op een zwart vlak op het beginscherm staat.
 - **Leesbaar op 16 px**: controleer altijd de echte tabbladgrootte, niet alleen de grote versie.
 
 ## Stappenplan
@@ -81,15 +85,19 @@ pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fo
    ```bash
    python3 $S export gekozen.svg -o client/public/
    ```
-   Dit maakt `favicon.svg`, `favicon.ico` (16/32/48), `favicon-16/32/48/180/192/512.png` en
+   Dit maakt `favicon.svg`, `favicon.ico` (16/32/48), `favicon-16/32/48.png` (transparant),
+   de app-iconen `favicon-180/192/512.png` (logo op 80% midden op wit),
+   `favicon-maskable-192/512.png` (logo op 60% op wit, binnen de veilige zone van Android) en
    `favicon.zip`. Haal `favicon.zip` daarna weg uit `client/public/`; die is alleen om te delen.
+   Controleer dat de hoeken van de app-iconen wit en ondoorzichtig zijn.
 5. **Inbouwen** in `client/index.html`:
    ```html
    <link rel="icon" href="/favicon.ico" sizes="any">
    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
    <link rel="apple-touch-icon" href="/favicon-180.png">
    ```
-   Een PWA-manifest gebruikt `favicon-192.png` en `favicon-512.png`.
+   Een PWA-manifest gebruikt `favicon-192.png` en `favicon-512.png` (`"purpose": "any"`) en
+   `favicon-maskable-192/512.png` (`"purpose": "maskable"`), met `"background_color": "#ffffff"`.
 
 ## Lessen uit baskit
 
@@ -100,6 +108,8 @@ Dit is wat in de rondes voor baskit níet werkte, zodat je het niet opnieuw hoef
 - Sierlijke scriptletters (Great Vibes, Pinyon): verdwijnen op 16 px.
 - Een B met verticale streepjes (dollarstijl): lijkt op het Bitcoin-teken ₿.
 - Een massieve zwarte stip als ponsgat: oogt plat; een doorkijkgat past bij de 3D-rand.
+- Een transparant apple-touch-icon: iOS maakt de achtergrond zwart en snijdt de hoeken van het
+  logo af. Het logo op 80% op een wit vlak lost beide op.
 
 Lessen uit FinanceApp:
 
