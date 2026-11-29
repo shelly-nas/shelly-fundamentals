@@ -52,7 +52,7 @@ pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fo
    ```
    Beschikbare vormen: `tag` (aanbiedingen, prijzen), `bag` (boodschappen, winkelen), `square`
    (algemeen, Notion-achtig), `circle` (munten, status), `piggy` (sparen), `wallet` (uitgaven,
-   betalen), `card` (bankpas, betalen), `safe` (bewaren, beveiliging). Heeft de app al een icoon (bijvoorbeeld uit MUI),
+   betalen), `card` (bankpas met chip, kaartnummer en logo), `cards` (waaier van drie passen), `safe` (bewaren, beveiliging). Heeft de app al een icoon (bijvoorbeeld uit MUI),
    begin dan daarmee en voeg het als vorm toe. Past geen van deze, voeg dan een nieuwe vorm toe in
    `make_shape()` in `scripts/logo.py`: een simpel, gevuld silhouet uit Font Awesome Free of
    Material Symbols (een SVG-pad werkt direct via `_subpaths_to_polygons`), of een paar
@@ -99,6 +99,14 @@ Dit is wat in de rondes voor baskit níet werkte, zodat je het niet opnieuw hoef
 - Sierlijke scriptletters (Great Vibes, Pinyon): verdwijnen op 16 px.
 - Een B met verticale streepjes (dollarstijl): lijkt op het Bitcoin-teken ₿.
 - Een massieve zwarte stip als ponsgat: oogt plat; een doorkijkgat past bij de 3D-rand.
+
+Lessen uit FinanceApp:
+
+- Een kaal silhouet (een bankpas zonder details) lijkt nergens op. Zwarte details op het vlak
+  (chip, kaartnummer, logo) maken het herkenbaar; geef ze in `make_layers()` mee als derde
+  element.
+- Meerdere objecten (een waaier van passen) zijn lagen van achter naar voor, elk met een eigen
+  rand en 3D-rand, zodat de objecten los van elkaar blijven.
 
 ## Licenties
 

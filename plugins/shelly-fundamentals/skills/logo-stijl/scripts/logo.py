@@ -120,6 +120,45 @@ def piggy_shape(slot=True):
     return body, holes
 
 
+def _rr(x0, y0, x1, y1, r):
+    return box(x0, y0, x1, y1).buffer(-r).buffer(r, join_style=1)
+
+
+def card_parts(w=400, h=252):
+    """Bankpas in eigen coordinaten (0,0)-(w,h): (vlak, zwarte details)."""
+    body = _rr(0, 0, w, h, 26)
+    chip = _rr(40, 64, 132, 134, 14)
+    line = 7
+    ink = [chip.difference(chip.buffer(-line)),
+           box(40, 99 - line / 2, 72, 99 + line / 2), box(100, 99 - line / 2, 132, 99 + line / 2),
+           _rr(70, 64, 102, 134, 6).difference(_rr(70 + line, 64 + line, 102 - line, 134 - line, 2))]
+    ink += [box(40 + i * 62, 158, 86 + i * 62, 172).buffer(3, join_style=1) for i in range(4)]  # kaartnummer
+    ink += [Point(w - 92, h - 46).buffer(32, 64),                        # 'Mastercard': volle cirkel
+            Point(w - 52, h - 46).buffer(32, 64).difference(Point(w - 52, h - 46).buffer(32 - line, 64))]
+    return body, unary_union(ink)
+
+
+def make_layers(kind, hole=True):
+    """Lagen van achter naar voor: [(vlak, gaten, zwarte details)]. Gewone vormen hebben één laag."""
+    if kind not in ("card", "cards"):
+        body, holes = make_shape(kind, hole)
+        return [(body, holes, Polygon())]
+    body, ink = card_parts()
+    w, h = 400, 252
+    if kind == "card":
+        parts = [(body, ink)]
+    else:  # waaier van drie passen rond een punt onder de kaarten
+        parts = []
+        for a in (-30, -15, 0):
+            parts.append(tuple(affinity.rotate(g, a, origin=(36, h + 30)) for g in (body, ink)))
+    allb = unary_union([p[0] for p in parts])
+    minx, miny, maxx, maxy = allb.bounds
+    k = 400 / max(maxx - minx, maxy - miny)
+    dx, dy = 256 - (minx + maxx) / 2 * k, 256 - (miny + maxy) / 2 * k
+    fit = lambda g: affinity.translate(affinity.scale(g, k, k, origin=(0, 0)), dx, dy)
+    return [(fit(b), [], fit(i)) for b, i in parts]
+
+
 def make_shape(kind, hole=True):
     """Geeft (vorm met gaten, lijst gaten) terug in een 512x512-ruimte."""
     if kind == "tag":
@@ -137,9 +176,6 @@ def make_shape(kind, hole=True):
         flap = box(256, 180, 468, 340).buffer(-28).buffer(28, join_style=1)
         body = unary_union([body, flap])
         holes = [Point(370, 260).buffer(46, 64)] if hole else []
-    elif kind == "card":  # bankpas; de chip is het doorkijkgat
-        body = box(48, 112, 464, 400).buffer(-40).buffer(40, join_style=1)
-        holes = [box(104, 188, 208, 268).buffer(-14).buffer(14, join_style=1)] if hole else []
     elif kind == "safe":  # kluis met scharnieren links, pootjes onder en de draaiknop als gat
         body = box(80, 72, 432, 412).buffer(-40).buffer(40, join_style=1)
         hinges = [box(52, y, 100, y + 64).buffer(-12).buffer(12, join_style=1) for y in (120, 300)]
@@ -246,38 +282,38 @@ def to_path(g):
 
 def build(letter="B", shape="tag", font=None, outline=18, depth=24, rim=4, letter_size=0.66,
           nib=0.30, angle=22, tilt=7, overshoot=0.04, hole=True, ink=INK, paper=PAPER):
-    body, holes = make_shape(shape, hole)
-    solid = Polygon(body.exterior)
-    outer = solid.buffer(outline, join_style=1)
-    # massieve 3D-rand: de buitenvorm diagonaal naar rechtsonder uitgerekt
-    extrude = unary_union([affinity.translate(outer, t, t) for t in np.arange(0, depth + 0.1, 2)])
-    back = unary_union([outer, extrude])
-    front = body
-    rims = unary_union([h.buffer(rim).difference(h) for h in holes]) if holes else Polygon()
-    # doorkijk: het deel van een gat waar ook het gat aan de achterkant ligt
-    see = unary_union([h.intersection(affinity.translate(h, depth, depth)) for h in holes]) if holes else Polygon()
-    # letter op het 'zwaartepunt' van de vorm zonder gaten-zone (pole of inaccessibility)
-    inner = body.buffer(-outline * 0.5)
-    for h in holes: inner = inner.difference(h.buffer(28))
-    if inner.geom_type == "MultiPolygon": inner = max(inner.geoms, key=lambda p: p.area)
-    c = polylabel(inner, 1.0); r = inner.exterior.distance(c)
-    if not letter:  # alleen het icoon (stap 1); het onderscheidende element komt later
+    layers = make_layers(shape, hole)
+    paths, backs = [], []
+    for i, (body, holes, details) in enumerate(layers):
+        solid = Polygon(body.exterior)
+        outer = solid.buffer(outline, join_style=1)
+        # massieve 3D-rand: de buitenvorm diagonaal naar rechtsonder uitgerekt
+        extrude = unary_union([affinity.translate(outer, t, t) for t in np.arange(0, depth + 0.1, 2)])
+        back = unary_union([outer, extrude])
+        rims = unary_union([h.buffer(rim).difference(h) for h in holes]) if holes else Polygon()
+        # doorkijk: het deel van een gat waar ook het gat aan de achterkant ligt
+        see = unary_union([h.intersection(affinity.translate(h, depth, depth)) for h in holes]) if holes else Polygon()
         glyph = Polygon()
-    else:
-        glyph = font_letter(letter, font) if font else chisel_letter(letter, nib, angle, tilt, overshoot)
-        glyph = place(glyph, (c.x, c.y), 2 * r * letter_size)
-    back, front, ink_front = (g.difference(see) for g in (back, front, unary_union([rims, glyph])))
+        if letter and i == len(layers) - 1:
+            # letter op het 'zwaartepunt' van de vorm zonder gaten-zone (pole of inaccessibility)
+            inner = body.buffer(-outline * 0.5)
+            for h in holes: inner = inner.difference(h.buffer(28))
+            if inner.geom_type == "MultiPolygon": inner = max(inner.geoms, key=lambda p: p.area)
+            c = polylabel(inner, 1.0); r = inner.exterior.distance(c)
+            glyph = font_letter(letter, font) if font else chisel_letter(letter, nib, angle, tilt, overshoot)
+            glyph = place(glyph, (c.x, c.y), 2 * r * letter_size)
+        back, front, ink_front = (g.difference(see) for g in (back, body, unary_union([rims, details, glyph])))
+        paths += [(ink, back), (paper, front), (ink, ink_front)]
+        backs.append(back)
     pad = 24
-    b = back.bounds
+    b = unary_union(backs).bounds
     vb = f"{min(0, b[0]) - pad:.0f} {min(0, b[1]) - pad:.0f} " \
          f"{max(512, b[2]) - min(0, b[0]) + 2*pad:.0f} {max(512, b[3]) - min(0, b[1]) + 2*pad:.0f}"
     # vierkant maken
     x, y, w, h = map(float, vb.split()); s = max(w, h)
     vb = f"{x - (s-w)/2:.0f} {y - (s-h)/2:.0f} {s:.0f} {s:.0f}"
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">'
-            f'<path fill="{ink}" fill-rule="evenodd" d="{to_path(back)}"/>'
-            f'<path fill="{paper}" fill-rule="evenodd" d="{to_path(front)}"/>'
-            f'<path fill="{ink}" fill-rule="evenodd" d="{to_path(ink_front)}"/></svg>')
+    body = "".join(f'<path fill="{c}" fill-rule="evenodd" d="{to_path(g)}"/>' for c, g in paths if not g.is_empty)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{body}</svg>'
 
 
 # ---------------------------------------------------------------- uitvoer
@@ -318,7 +354,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render")
-    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "safe"])
+    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "cards", "safe"])
     r.add_argument("--font", help="woff/ttf/otf in plaats van de beitelstift-letter")
     r.add_argument("--nib", type=float, default=0.30, help="breedte stiftpunt t.o.v. letterhoogte")
     r.add_argument("--angle", type=float, default=22, help="hoek van de stiftpunt in graden")
