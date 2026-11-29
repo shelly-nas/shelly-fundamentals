@@ -56,8 +56,9 @@ pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fo
    begin dan daarmee en voeg het als vorm toe. Past geen van deze, voeg dan een nieuwe vorm toe in
    `make_shape()` in `scripts/logo.py`: een simpel, gevuld silhouet uit Font Awesome Free of
    Material Symbols (een SVG-pad werkt direct via `_subpaths_to_polygons`), of een paar
-   afgeronde rechthoeken en cirkels met shapely. Geef de vorm één doorkijkgat dat iets betekent
-   (ponsgat, muntsleuf, drukknop, draaiknop).
+   afgeronde rechthoeken en cirkels met shapely. Een doorkijkgat is optioneel: gebruik het alleen
+   als het iets betekent (ponsgat, muntsleuf, drukknop, chip) of als de vorm zonder gat een kaal
+   blok wordt. Laat in de eerste ronde zo nodig ook een versie zonder gat zien (`--no-hole`).
    Bekijk de plaat zelf voordat je hem laat zien: is de vorm op 16 px nog herkenbaar, en is het
    gat groot genoeg (een gat kleiner dan een straal van ongeveer 40 op 512 verdwijnt)?
    Verfijn in de volgende rondes de gekozen vorm: details, verhoudingen, `--depth` (16–32) en
