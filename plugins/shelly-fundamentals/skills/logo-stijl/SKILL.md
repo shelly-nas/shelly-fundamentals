@@ -1,6 +1,6 @@
 ---
 name: logo-stijl
-description: Huisstijl voor het logo en favicon van shelly-nas apps: een wit object met dikke zwarte rand, massieve zwarte 3D-rand rechtsonder, doorkijkgat en één handgeletterde letter (beitelstift), met een script dat de SVG, PNG's en .ico maakt. Gebruik bij het maken of aanpassen van een logo, favicon, app-icoon, apple-touch-icon of tabbladicoon.
+description: Huisstijl voor het logo en favicon van shelly-nas apps: een wit object met dikke zwarte rand, massieve zwarte 3D-rand rechtsonder, doorkijkgat en een onderscheidend element (bijvoorbeeld één handgeletterde letter met een beitelstift), met een script dat de SVG, PNG's en .ico maakt. Gebruik bij het maken of aanpassen van een logo, favicon, app-icoon, apple-touch-icon of tabbladicoon.
 ---
 
 # Logostijl
@@ -18,8 +18,9 @@ in de tabbalk en op een telefoon. Het voorbeeld is baskit: `reference/baskit-fav
   die zien er op 16 px vies uit en voelen minder professioneel.
 - **Gaten** (bijvoorbeeld het ponsgat van een prijskaartje) zijn echte doorkijkgaten: de achtergrond
   is zichtbaar, met linksboven een zwart sikkeltje van de binnenwand.
-- **Letter**: één hoofdletter van de appnaam, zwart, gecentreerd op het vlak, met de hand
-  geletterd als met een **beitelstift** (platte punt, zoals op oude handgeschreven
+- **Onderscheidend element**: iets dat het icoon van deze app maakt, zwart, op het vlak. Meestal
+  één hoofdletter van de appnaam, maar een klein symbool (een munt, een pijl, een €) of een detail
+  aan het icoon zelf kan ook. Een letter is met de hand geletterd als met een **beitelstift** (platte punt, zoals op oude handgeschreven
   aanbiedingsborden): dikke neerhalen, dunne dwarshalen, iets schuin (7°) en de lijnen schieten
   een fractie door.
 - **Kleuren**: alleen zwart en wit, transparante achtergrond. Een accentkleur alleen als de
@@ -28,34 +29,52 @@ in de tabbalk en op een telefoon. Het voorbeeld is baskit: `reference/baskit-fav
 
 ## Stappenplan
 
-Werk in **rondes van drie keuzes**: maak drie varianten, laat ze zien op één vergelijkingsplaat,
-laat de gebruiker kiezen (of iets anders vragen) en maak op basis daarvan de volgende drie.
-Ga door tot de gebruiker tevreden is. Vraag niet om goedkeuring vóór de eerste ronde: begin
-gewoon met drie voorstellen.
+Werk in **twee fases**: kies eerst het icoon, en pas daarna wat het onderscheidend maakt. Zo
+beoordeelt de gebruiker de vorm zonder dat een letter de keuze stuurt.
 
-1. **Letter en vorm kiezen.** De letter is de eerste letter van de appnaam. De vorm komt uit wat
-   de app doet: `tag` (aanbiedingen, prijzen), `bag` (boodschappen, winkelen), `square`
-   (algemeen, Notion-achtig), `circle` (geld, munten, status). Past geen van deze, gebruik dan
-   `square`, of voeg een nieuwe vorm toe in `make_shape()` in `scripts/logo.py` (een simpel,
-   gevuld silhouet uit Font Awesome Free of Material Symbols werkt goed).
-2. **Ronde 1 – drie vormen.** Render dezelfde letter op drie passende vormen en maak een
-   vergelijkingsplaat:
+Werk in elke fase in **rondes van drie keuzes**: maak drie varianten, laat ze zien op één
+vergelijkingsplaat, laat de gebruiker kiezen (of iets anders vragen) en maak op basis daarvan de
+volgende drie. Ga door tot de gebruiker tevreden is. Vraag niet om goedkeuring vóór de eerste
+ronde: begin gewoon met drie voorstellen.
+
+```bash
+S=${CLAUDE_PLUGIN_ROOT}/skills/logo-stijl/scripts/logo.py
+pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fonts
+```
+
+1. **Fase 1 – het icoon.** Render drie vormen die passen bij wat de app doet, **zonder letter**
+   (`--letter ""`):
    ```bash
-   S=${CLAUDE_PLUGIN_ROOT}/skills/logo-stijl/scripts/logo.py
-   pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fonts
-   python3 $S render --letter F --shape tag    -o r1-1.svg
-   python3 $S render --letter F --shape square -o r1-2.svg
-   python3 $S render --letter F --shape circle -o r1-3.svg
-   python3 $S sheet r1-1.svg r1-2.svg r1-3.svg --labels "1 Kaartje" "2 Vierkant" "3 Cirkel" -o ronde1.png
+   python3 $S render --letter "" --shape piggy  -o i1-1.svg
+   python3 $S render --letter "" --shape wallet -o i1-2.svg
+   python3 $S render --letter "" --shape safe   -o i1-3.svg
+   python3 $S sheet i1-1.svg i1-2.svg i1-3.svg --labels "1 Spaarvarken" "2 Portemonnee" "3 Kluis" -o icoon-ronde1.png
    ```
-   Bekijk de plaat zelf voordat je hem laat zien (staat de letter mooi midden, valt niets weg op 16 px?).
-3. **Ronde 2 en verder – de letter verfijnen.** Varieer per ronde één ding tegelijk:
+   Beschikbare vormen: `tag` (aanbiedingen, prijzen), `bag` (boodschappen, winkelen), `square`
+   (algemeen, Notion-achtig), `circle` (munten, status), `piggy` (sparen), `wallet` (uitgaven,
+   betalen), `safe` (bewaren, beveiliging). Heeft de app al een icoon (bijvoorbeeld uit MUI),
+   begin dan daarmee en voeg het als vorm toe. Past geen van deze, voeg dan een nieuwe vorm toe in
+   `make_shape()` in `scripts/logo.py`: een simpel, gevuld silhouet uit Font Awesome Free of
+   Material Symbols (een SVG-pad werkt direct via `_subpaths_to_polygons`), of een paar
+   afgeronde rechthoeken en cirkels met shapely. Geef de vorm één doorkijkgat dat iets betekent
+   (ponsgat, muntsleuf, drukknop, draaiknop).
+   Bekijk de plaat zelf voordat je hem laat zien: is de vorm op 16 px nog herkenbaar, en is het
+   gat groot genoeg (een gat kleiner dan een straal van ongeveer 40 op 512 verdwijnt)?
+   Verfijn in de volgende rondes de gekozen vorm: details, verhoudingen, `--depth` (16–32) en
+   `--outline` (14–22).
+2. **Fase 2 – het onderscheidende element.** Zet op het gekozen icoon drie verschillende
+   elementen, bijvoorbeeld:
+   - de eerste letter van de appnaam (`--letter F`);
+   - een klein symbool dat bij de app past, als extra vorm getekend;
+   - een detail aan het icoon zelf (een munt boven de sleuf, een extra gat), zonder letter.
+   Verfijn daarna het gekozen element, één ding per ronde. Voor een letter:
    - stiftpunt: `--nib` (0.26 dun … 0.34 dik), `--angle` (20–30°)
    - schuinstand: `--tilt` (0 rechtop, 7 standaard, 12 vlot)
    - grootte: `--letter-size` (0.6–0.72)
-   - diepte en rand: `--depth` (16–32), `--outline` (14–22)
    - een lettertype in plaats van de beitelstift: `--font pad/naar/font.woff` (bijvoorbeeld via
      `npm i @fontsource/<naam>`; alleen fonts met een vrije licentie zoals OFL).
+3. **Vervangen.** Heeft de app al een logo in de interface (bijvoorbeeld een MUI-icoon in de
+   zijbalk), vervang dat dan door het nieuwe logo, zodat favicon en app hetzelfde laten zien.
 4. **Exporteren** als de gebruiker tevreden is:
    ```bash
    python3 $S export gekozen.svg -o client/public/
@@ -84,6 +103,8 @@ Dit is wat in de rondes voor baskit níet werkte, zodat je het niet opnieuw hoef
 
 - De vorm `tag` is het 'tag'-icoon van Font Awesome Free 7 (CC BY 4.0). Vermeld Font Awesome op
   een creditspagina of in de README van de app.
+- De vorm `piggy` is het 'savings'-icoon van Material Icons (Apache 2.0). Vermeld Material Icons
+  in de README van de app.
 - De beitelstift-letter is getekend uit de Hershey-lijnfonts (vrij te gebruiken) en dus eigen werk.
 - Een letter uit een lettertype wordt een vorm in de SVG; gebruik alleen fonts die dat toestaan
   (OFL of Apache, zoals alles op Google Fonts / Fontsource). Times New Roman en andere
