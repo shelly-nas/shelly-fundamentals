@@ -52,7 +52,7 @@ pip install --break-system-packages shapely cairosvg pillow fonttools Hershey-Fo
    ```
    Beschikbare vormen: `tag` (aanbiedingen, prijzen), `bag` (boodschappen, winkelen), `square`
    (algemeen, Notion-achtig), `circle` (munten, status), `piggy` (sparen), `wallet` (uitgaven,
-   betalen), `card` (bankpas met chip, kaartnummer en logo), `cards` (waaier van drie passen), `safe` (bewaren, beveiliging). Heeft de app al een icoon (bijvoorbeeld uit MUI),
+   betalen), `card` (bankpas met chip, kaartnummer en logo), `cards` (waaier van passen; schik ze met `--fan` en `--pivot`), `safe` (bewaren, beveiliging). Heeft de app al een icoon (bijvoorbeeld uit MUI),
    begin dan daarmee en voeg het als vorm toe. Past geen van deze, voeg dan een nieuwe vorm toe in
    `make_shape()` in `scripts/logo.py`: een simpel, gevuld silhouet uit Font Awesome Free of
    Material Symbols (een SVG-pad werkt direct via `_subpaths_to_polygons`), of een paar

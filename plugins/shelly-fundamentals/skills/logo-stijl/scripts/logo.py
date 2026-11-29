@@ -138,7 +138,7 @@ def card_parts(w=400, h=252):
     return body, unary_union(ink)
 
 
-def make_layers(kind, hole=True):
+def make_layers(kind, hole=True, fan="-30,-15,0", pivot="36,282"):
     """Lagen van achter naar voor: [(vlak, gaten, zwarte details)]. Gewone vormen hebben één laag."""
     if kind not in ("card", "cards"):
         body, holes = make_shape(kind, hole)
@@ -147,10 +147,13 @@ def make_layers(kind, hole=True):
     w, h = 400, 252
     if kind == "card":
         parts = [(body, ink)]
-    else:  # waaier van drie passen rond een punt onder de kaarten
+    else:  # waaier: per pas 'hoek' of 'hoek/dx/dy', van achter naar voor, gedraaid rond het draaipunt
+        px, py = map(float, pivot.split(","))
         parts = []
-        for a in (-30, -15, 0):
-            parts.append(tuple(affinity.rotate(g, a, origin=(36, h + 30)) for g in (body, ink)))
+        for item in fan.split(","):
+            a, dx, dy = (list(map(float, item.split("/"))) + [0, 0])[:3]
+            parts.append(tuple(affinity.translate(affinity.rotate(g, a, origin=(px, py)), dx, dy)
+                               for g in (body, ink)))
     allb = unary_union([p[0] for p in parts])
     minx, miny, maxx, maxy = allb.bounds
     k = 400 / max(maxx - minx, maxy - miny)
@@ -281,8 +284,9 @@ def to_path(g):
 
 
 def build(letter="B", shape="tag", font=None, outline=18, depth=24, rim=4, letter_size=0.66,
-          nib=0.30, angle=22, tilt=7, overshoot=0.04, hole=True, ink=INK, paper=PAPER):
-    layers = make_layers(shape, hole)
+          nib=0.30, angle=22, tilt=7, overshoot=0.04, hole=True, ink=INK, paper=PAPER,
+          fan="-30,-15,0", pivot="36,282"):
+    layers = make_layers(shape, hole, fan, pivot)
     paths, backs = [], []
     for i, (body, holes, details) in enumerate(layers):
         solid = Polygon(body.exterior)
@@ -362,6 +366,8 @@ def main():
     r.add_argument("--overshoot", type=float, default=0.04)
     r.add_argument("--letter-size", type=float, default=0.66)
     r.add_argument("--outline", type=float, default=18); r.add_argument("--depth", type=float, default=24)
+    r.add_argument("--fan", default="-30,-15,0", help="cards: per pas hoek of hoek/dx/dy, van achter naar voor")
+    r.add_argument("--pivot", default="36,282", help="cards: draaipunt in kaartcoordinaten (pas = 400x252)")
     r.add_argument("--no-hole", action="store_true"); r.add_argument("--ink", default=INK); r.add_argument("--paper", default=PAPER)
     r.add_argument("-o", "--out", required=True)
     s = sub.add_parser("sheet"); s.add_argument("svgs", nargs="+"); s.add_argument("--labels", nargs="*"); s.add_argument("-o", "--out", required=True)
@@ -369,7 +375,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "render":
         svg = build(a.letter, a.shape, a.font, a.outline, a.depth, letter_size=a.letter_size, nib=a.nib,
-                    angle=a.angle, tilt=a.tilt, overshoot=a.overshoot, hole=not a.no_hole, ink=a.ink, paper=a.paper)
+                    angle=a.angle, tilt=a.tilt, overshoot=a.overshoot, hole=not a.no_hole, ink=a.ink, paper=a.paper,
+                    fan=a.fan, pivot=a.pivot)
         open(a.out, "w").write(svg)
     elif a.cmd == "sheet":
         labels = a.labels or [os.path.basename(p) for p in a.svgs]
