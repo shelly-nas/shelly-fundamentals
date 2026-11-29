@@ -137,6 +137,9 @@ def make_shape(kind, hole=True):
         flap = box(256, 180, 468, 340).buffer(-28).buffer(28, join_style=1)
         body = unary_union([body, flap])
         holes = [Point(370, 260).buffer(46, 64)] if hole else []
+    elif kind == "card":  # bankpas; de chip is het doorkijkgat
+        body = box(48, 112, 464, 400).buffer(-40).buffer(40, join_style=1)
+        holes = [box(104, 188, 208, 268).buffer(-14).buffer(14, join_style=1)] if hole else []
     elif kind == "safe":  # kluis met scharnieren links, pootjes onder en de draaiknop als gat
         body = box(80, 72, 432, 412).buffer(-40).buffer(40, join_style=1)
         hinges = [box(52, y, 100, y + 64).buffer(-12).buffer(12, join_style=1) for y in (120, 300)]
@@ -315,7 +318,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("render")
-    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "safe"])
+    r.add_argument("--letter", default="B", help='"" = geen letter, alleen het icoon'); r.add_argument("--shape", default="tag", choices=["tag", "square", "circle", "bag", "piggy", "wallet", "card", "safe"])
     r.add_argument("--font", help="woff/ttf/otf in plaats van de beitelstift-letter")
     r.add_argument("--nib", type=float, default=0.30, help="breedte stiftpunt t.o.v. letterhoogte")
     r.add_argument("--angle", type=float, default=22, help="hoek van de stiftpunt in graden")
