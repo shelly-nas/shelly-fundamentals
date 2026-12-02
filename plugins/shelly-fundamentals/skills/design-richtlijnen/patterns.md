@@ -53,6 +53,20 @@ Afgeleid uit de schermen in het Web App Template (`reference/web-app-template.ht
 - Bouw de navigatie één keer (logo, items, onderste controls) en hang hem in de sidebar of in de drawer,
   zodat tellers en acties op beide plekken gelijk blijven.
 
+## Filters en bulkacties op mobiel (onder `md`)
+
+Op een telefoon vullen filtervelden en een bulkbalk het scherm voordat de eerste rij in beeld is.
+Zet ze daarom achter knoppen die een sheet van onderen openen (een `Drawer` met `anchor="bottom"`,
+afgeronde bovenhoeken 16px, een grijpstreepje, maximaal `85vh`, onderaan een volle knop "Show
+results" of "Done"):
+
+- **Filters** met het aantal actieve filters ("Filters · 2").
+- Zodra er iets geselecteerd is: **"n selected · Actions"** met alle bulkacties gestapeld. De sheet
+  sluit vanzelf als een actie de selectie leegt.
+
+Op desktop blijven filters en bulkbalk zichtbaar boven de lijst. De app wordt vooral vanaf het
+beginscherm gebruikt; zie ook de skill `web-app`.
+
 ## Lijst / dashboard
 
 - Tabs boven de lijst (All · Active · Drafts · Archived, met tellers).
