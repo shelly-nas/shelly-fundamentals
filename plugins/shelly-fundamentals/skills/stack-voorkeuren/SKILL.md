@@ -72,7 +72,8 @@ lokale embeddings, of zware data-analyse met pandas of numpy.
 ### Voor beide backends
 - Luistert op poort **3000** (env `SERVER_PORT`), zodat nginx, Traefik en compose identiek blijven.
 - Alle routes onder `/api`. Er is altijd een `GET /api/health` die 200 geeft en de versie meldt
-  (`APP_VERSION`, de gedeployde commit; lokaal de versie uit `package.json`);
+  (`APP_VERSION`: de releaseversie `X.Y.Z`, of de commit vóór de eerste release en op acc; lokaal de
+  versie uit `package.json`);
   de healthcheck in productie hangt daarvan af.
 - Databaseconfig via `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.
 - Migraties staan in `server/migrations/` en worden bij het opstarten toegepast. Zie de skill `database-migraties`.

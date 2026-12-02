@@ -47,7 +47,7 @@ Bouw daarna een minimale, werkende basis:
   varianten aan als de gebruiker het logo wil verfijnen.
   De app is vanaf het begin een web-app voor het beginscherm van een telefoon: manifest, meta-tags,
   de melding bij een nieuwe versie en versie plus herlaadknop in het menu, volgens de skill `web-app`.
-- `server/`: `GET /api/health` (geeft `{ status: "ok", version }`, met `version` uit `APP_VERSION` en anders `package.json`), databaseverbinding via de
+- `server/`: `GET /api/health` (geeft `{ status: "ok", version }`, met `version` uit `APP_VERSION` en anders `package.json`; de eerste release `1.0.0` start de gebruiker later met *Run workflow*, zie `release-deploy`), databaseverbinding via de
   `DB_*`-variabelen, een migratierunner (`runMigrations`, zie `database-migraties`) die vóór het luisteren draait,
   een lege `migrations/` met een README, en één test.
 - `database/`: `init.sql` (met een eerste tabel als de app er al een nodig heeft), een idempotente
