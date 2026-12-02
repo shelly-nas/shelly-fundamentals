@@ -15,7 +15,7 @@ een browser voor alle borden). Elke nieuwe app volgt dit, zodat alle apps op de 
 | `tokens.css` | Alle tokens als CSS-variabelen (kleur, spacing, radius, schaduw) voor light en dark. **De bron van waarheid.** |
 | `components.css` | Alle componenten en states in gewone CSS. Dit is de spec voor maten en kleuren, en de basis van de stylesheet van een nieuwe app. |
 | `theme.ts` | Alleen voor apps met MUI: dezelfde waarden als MUI-thema (`themeSettings(mode)`), inclusief component-overrides. Zet hem in `client/src/theme.ts`. |
-| `patterns.md` | Schermpatronen: app-shell (desktop en mobiel), lijst/dashboard, instellingenformulier, mobiele detailpagina, edge cases. **Lees dit bij het bouwen van een nieuw scherm.** |
+| `patterns.md` | Schermpatronen: app-shell (desktop en mobiel), filters en bulkacties op mobiel, lijst/dashboard, instellingenformulier, mobiele detailpagina, edge cases. **Lees dit bij het bouwen van een nieuw scherm.** De apps worden vooral als web-app op een telefoon gebruikt: ontwerp mobiel eerst en zie de skill `web-app`. |
 
 ### Gewone CSS (standaard)
 

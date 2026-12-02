@@ -17,7 +17,7 @@ Vraag wat nog ontbreekt in één keer, met voorstellen als standaard:
 ## 2. Bestanden aanmaken
 
 Kopieer de templates uit de plugin en vervang overal de placeholders. Laad eerst de skills
-`stack-voorkeuren`, `docker-traefik`, `release-deploy`, `database-migraties`, `design-richtlijnen` en `logo-stijl`.
+`stack-voorkeuren`, `docker-traefik`, `release-deploy`, `database-migraties`, `design-richtlijnen`, `logo-stijl` en `web-app`.
 
 | Bron (`${CLAUDE_PLUGIN_ROOT}/...`) | Doel |
 |---|---|
@@ -33,6 +33,9 @@ Kopieer de templates uit de plugin en vervang overal de placeholders. Laad eerst
 | `skills/release-deploy/templates/acc.yml` | `.github/workflows/acc.yml` |
 | `skills/release-deploy/templates/ci.yml` | `.github/workflows/ci.yml` (Node; bij Python `ci-python.yml` met de server-stappen vervangen, zie `release-deploy`) |
 | `skills/design-richtlijnen/tokens.css` | `client/src/tokens.css` |
+| `skills/web-app/templates/manifest.webmanifest` | `client/public/manifest.webmanifest` (`__APP__`, `__DESCRIPTION__`) |
+| `skills/web-app/templates/head.html` | de `<head>` van `client/index.html` (`__APP__`) |
+| `skills/web-app/templates/newBuild.ts`, `UpdatePrompt.tsx`, `web-app.css` | `client/src/` (`UpdatePrompt` buiten de routes, `AppVersion` onderaan het menu) |
 | `app-template/CLAUDE.md` | `CLAUDE.md` (`__BACKEND__` = "Node 22 + Fastify + TypeScript" of "Python 3.12 + FastAPI") |
 | `app-template/.claude/settings.json` | `.claude/settings.json` |
 
@@ -42,6 +45,8 @@ Bouw daarna een minimale, werkende basis:
   Een favicon volgens de skill `logo-stijl` (eerste letter van de appnaam, standaardvorm `square`),
   geëxporteerd naar `client/public/` en gekoppeld in `index.html`. Bied daarna rondes van drie
   varianten aan als de gebruiker het logo wil verfijnen.
+  De app is vanaf het begin een web-app voor het beginscherm van een telefoon: manifest, meta-tags,
+  de melding bij een nieuwe versie en versie plus herlaadknop in het menu, volgens de skill `web-app`.
 - `server/`: `GET /api/health` (geeft `{ status: "ok", version }`, met `version` uit `APP_VERSION` en anders `package.json`), databaseverbinding via de
   `DB_*`-variabelen, een migratierunner (`runMigrations`, zie `database-migraties`) die vóór het luisteren draait,
   een lege `migrations/` met een README, en één test.

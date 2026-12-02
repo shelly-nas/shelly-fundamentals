@@ -1,0 +1,23 @@
+/* The update prompt sits above the content, clear of the home indicator. */
+.update-prompt {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 1400;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-2);
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.app-version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
