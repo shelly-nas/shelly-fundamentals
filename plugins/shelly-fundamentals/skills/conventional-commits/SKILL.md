@@ -9,6 +9,9 @@ Elke merge naar `main` gaat direct naar productie, en de geschiedenis van `main`
 van wat er wanneer live ging. **Elk commitbericht is daarom een Conventional Commit**, zodat die
 geschiedenis in één oogopslag laat zien wat een deploy deed en welke deploy iets brak.
 
+Het prefix bepaalt ook het **versienummer** van de deploy (skill `release-deploy`): een breaking
+change verhoogt het eerste cijfer, `feat:` het middelste, al het andere het laatste.
+
 Formaat: `type(scope): samenvatting`. De scope is optioneel.
 
 | Prefix | Gebruik voor |

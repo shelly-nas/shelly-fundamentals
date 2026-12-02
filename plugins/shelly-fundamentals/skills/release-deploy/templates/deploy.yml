@@ -5,7 +5,12 @@ name: Build & Deploy to Production
 #
 # The images are tagged with the commit and with latest; production pins the
 # commit, so what runs is always a known commit and a rollback is deploying an
-# earlier one ("Run workflow" on that commit or branch).
+# earlier one ("Run workflow" on that commit, release tag or branch).
+#
+# Every deploy of main is a release: release-version.yml works out vX.Y.Z from
+# the Conventional Commits since the last release, and the deploy tags it once
+# it succeeded. Until the first release ("Run workflow" with version 1.0.0) the
+# app reports its commit instead.
 #
 # The production database lives in the external volume __APP__-db-data. The
 # deploy creates it on the first run and only reuses it afterwards; no deploy,
@@ -16,10 +21,17 @@ on:
     branches:
       - main
   # Redeploy or roll back: run on main, a tag or an earlier commit's branch.
+  # With a version: release exactly that one (1.0.0 for the first release).
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release this exact version (X.Y.Z), e.g. 1.0.0 for the first release; empty to redeploy or count on from the commits'
+        required: false
+        default: ''
 
 permissions:
-  contents: read
+  # Write: deploy-production.yml tags the release and creates the GitHub release.
+  contents: write
   # Lets deploy-production.yml look up the merged pull request of the commit
   # on acc, so acc is also torn down after a squash or rebase merge.
   pull-requests: read
@@ -31,6 +43,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  version:
+    name: Release version
+    uses: shelly-nas/shared-workflows/.github/workflows/release-version.yml@main
+    with:
+      version: ${{ inputs.version }}
+
   build-server:
     name: Build and Push Server
     uses: shelly-nas/shared-workflows/.github/workflows/build-push-image.yml@main
@@ -63,13 +81,16 @@ jobs:
 
   deploy:
     name: Deploy to Production
-    needs: [build-server, build-client, build-db]
+    needs: [version, build-server, build-client, build-db]
     uses: shelly-nas/shared-workflows/.github/workflows/deploy-production.yml@main
     with:
       registry: ${{ vars.REGISTRY_URL }}
       deploy_directory: /volume1/docker/__APP__
       compose_file: docker-compose.prod.yml
       image_tag: ${{ github.sha }}
+      # APP_VERSION in the .env; the commit is tagged v<version> after a successful deploy.
+      version: ${{ needs.version.outputs.version }}
+      release: ${{ needs.version.outputs.release == 'true' }}
       # Must match the external volume in docker-compose.prod.yml.
       persistent_volumes: __APP__-db-data
       # Fallback teardown of acc once its commit is in production (acc.yml

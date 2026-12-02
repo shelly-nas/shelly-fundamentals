@@ -51,8 +51,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME:-__DB_NAME__}
       SERVER_PORT: 3000
-      # De commit die draait; GET /api/health meldt hem als versie.
-      APP_VERSION: ${IMAGE_TAG}
+      # De releaseversie (deploy.yml), anders de commit; GET /api/health meldt hem.
+      APP_VERSION: ${APP_VERSION:-${IMAGE_TAG}}
       TZ: ${TZ:-Europe/Amsterdam}
       NODE_ENV: production
     depends_on:

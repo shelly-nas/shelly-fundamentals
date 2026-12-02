@@ -47,7 +47,9 @@ De deployworkflow kopieert **alleen dit bestand** (als `docker-compose.yaml`) en
   `${REGISTRY}/__APP__-<service>:${IMAGE_TAG:?...}`.
 - **Pin `IMAGE_TAG` op de commit** en maak hem verplicht (`:?`). Gebruik nooit `latest` in productie:
   een rollback is dan het deployen van een eerdere commit, en een herstart haalt niet stilletjes een
-  nieuwere build op. Geef hem ook als `APP_VERSION` aan de server, zodat `GET /api/health` hem meldt.
+  nieuwere build op. Geef de server `APP_VERSION: ${APP_VERSION:-${IMAGE_TAG}}`: de releaseversie
+  die de deploy in de `.env` zet (skill `release-deploy`), en anders (acc, vóór de eerste release) de commit.
+  `GET /api/health` meldt hem.
 - **Database-image met ingebakken schema** (`database/Dockerfile`). Een bind mount naar
   `./database/init.sql` bestaat op de host niet: Docker maakt dan een lege map aan en Postgres start zonder schema.
 - **Data in een extern Docker-volume met een vaste naam**, `__APP__-db-data`:

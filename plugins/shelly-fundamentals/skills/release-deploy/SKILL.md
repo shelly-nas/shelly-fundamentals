@@ -17,11 +17,38 @@ description: Build- en deploypijplijn van shelly-nas apps: de acceptatieomgeving
    branches van open PR's over. Een gesloten PR die niet gemerged is: verwijder de branch met de hand
    als je hem niet meer nodig hebt. Een verwijderde branch is terug te halen met *Restore branch* op de PR.
 
-Er is geen release-PR en geen versienummer: wat in productie draait is altijd een commit op `main`,
-en `GET /api/health` meldt die commit (`APP_VERSION`). Merge dus pas als de PR op acc klopt.
+Er is geen release-PR: wat in productie draait is altijd een commit op `main`. Merge dus pas als de
+PR op acc klopt. Elke productiedeploy krijgt wel een versienummer (zie *Versies*).
 
-**Opnieuw deployen of terugrollen:** *Actions → deploy.yml → Run workflow*. Kies als ref `main` voor
-een redeploy, of een branch of tag op een eerdere commit voor een rollback (of revert de commit en
+## Versies
+
+Elke deploy van `main` is een release met een versienummer `X.Y.Z`, afgeleid uit de
+Conventional Commits (skill `conventional-commits`) sinds de vorige release-tag `vX.Y.Z`. Bij een
+squash-merge is dat de PR-titel.
+
+| Sinds de vorige release | Voorbeeld |
+|---|---|
+| een breaking change (`feat!:`, `fix(api)!:`, of `BREAKING CHANGE:` in de body) | `1.4.2` → `2.0.0` |
+| een `feat:` | `1.4.2` → `1.5.0` |
+| al het andere (`fix:`, `chore:`, `docs:`, ...) | `1.4.2` → `1.4.3` |
+
+- `deploy.yml` roept eerst `shared-workflows/release-version.yml` aan; `deploy-production.yml`
+  zet de versie als `APP_VERSION` in de `.env` en maakt **pas na een geslaagde deploy** de tag `vX.Y.Z`
+  en een GitHub-release met de gemergde PR's als release notes. Een mislukte deploy laat dus geen
+  release achter. Daarvoor heeft `deploy.yml` `contents: write` nodig.
+- `GET /api/health` meldt de versie, en de app toont hem onderaan het menu (skill `web-app`):
+  "Version 1.5.0". Acc heeft geen versie en meldt zijn commit (`acc-<commit>`).
+- **De eerste release is een bewuste stap.** Zolang er geen tag is, krijgt een deploy geen versie
+  en meldt de app zijn commit. Start de eerste release met *Actions → deploy.yml → Run workflow*,
+  versie `1.0.0`. Daarna telt elke merge vanzelf door. Een bestaande app neemt de workflow over en
+  wacht met die eerste release tot hij er klaar voor is.
+- *Run workflow* met een versie forceert ook een bewuste sprong (bijvoorbeeld `2.0.0` bij een grote
+  herbouw); die moet hoger zijn dan de vorige release.
+- Een redeploy of rollback naar een commit met een release-tag houdt die versie. Een rollback naar een
+  andere branch meldt de vorige release plus de commit (`1.4.2+abc1234`) en maakt geen release.
+
+**Opnieuw deployen of terugrollen:** *Actions → deploy.yml → Run workflow*, zonder versie. Kies als ref
+`main` voor een redeploy, of een release-tag (`v1.4.2`) of branch op een eerdere commit voor een rollback (of revert de commit en
 merge die revert: dat is ook een gewone deploy). Een re-run van mislukte jobs gebruikt de oude versie
 van de gedeelde workflows; start na een fix daarin dus een nieuwe run.
 
