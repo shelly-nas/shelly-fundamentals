@@ -44,6 +44,8 @@ een test voordat je het meldt.
 - Een schemawijziging na de eerste productiedeploy is een idempotente, additieve migratie met de
   volgende vrije `NNN_`, en `init.sql` is in dezelfde commit bijgewerkt (skill `database-migraties`).
 - API-aanroepen in de client gaan naar het relatieve pad `/api/...`; `GET /api/health` werkt nog.
+- De app toont zijn versie: `GET /api/health` meldt `APP_VERSION` en `AppVersion` staat onderaan het menu,
+  en `deploy.yml` volgt `release-deploy/templates/deploy.yml` (commit gepind, `release-version.yml`).
 - De app blijft een web-app voor het beginscherm (skill `web-app`): manifest en `index.html`-meta
   intact, `UpdatePrompt` en `AppVersion` gemonteerd, `index.html` en manifest `no-cache` in nginx,
   geen service worker zolang de apps op http draaien, en een sessie nooit in een cache.

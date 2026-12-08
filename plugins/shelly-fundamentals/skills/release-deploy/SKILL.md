@@ -33,12 +33,19 @@ commitberichten op `main` (bij een squash-merge de PR-titel).
 | een `feat:` | `1.4.2` → `1.5.0` |
 | al het andere (`fix:`, `chore:`, `docs:`, ...) | `1.4.2` → `1.4.3` |
 
+- **Alle apps gebruiken deze flow** (`templates/deploy.yml`), behalve `boekhouding` (die deployt per
+  commit zonder versie, op verzoek van de eigenaar). Geen release-please of eigen
+  versiebeheer. Er is dus geen release-PR: `CHANGELOG.md` wordt niet meer bijgehouden, de
+  GitHub-releases met gegenereerde notes nemen dat over.
 - `deploy.yml` roept eerst `shared-workflows/release-version.yml` aan; `deploy-production.yml`
   zet de versie als `APP_VERSION` in de `.env` en maakt **pas na een geslaagde deploy** de tag `vX.Y.Z`
   en een GitHub-release met gegenereerde release notes. Een mislukte deploy laat dus geen
   release achter. Daarvoor heeft `deploy.yml` `contents: write` nodig.
-- `GET /api/health` meldt de versie, en de app toont hem onderaan het menu (skill `web-app`):
-  "Version 1.5.0".
+- **Elke app toont zijn versie**: `GET /api/health` geeft `{ status, version }`
+  met `version` uit `APP_VERSION` (een volledige commit ingekort tot 7 tekens, lokaal de versie uit
+  `package.json`), en de app toont hem onderaan het menu met een herlaadknop (`AppVersion`, skill
+  `web-app`): "Version 1.5.0". Een app zonder menu (één pagina) zet hem onderaan de pagina. In
+  `docker-compose.prod.yml` krijgt de server `APP_VERSION: ${APP_VERSION:-${IMAGE_TAG}}`.
 - **De eerste release is een bewuste stap.** Zolang er geen tag is, krijgt een deploy geen versie
   en meldt de app zijn commit. Start de eerste release met *Actions → deploy.yml → Run workflow*,
   versie `1.0.0`. Daarna telt elke push naar `main` vanzelf door. Een bestaande app neemt de workflow over en
