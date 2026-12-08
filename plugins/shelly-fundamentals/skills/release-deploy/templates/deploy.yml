@@ -1,7 +1,7 @@
 name: Build & Deploy to Production
 
-# Every push to main is deployed to production: a pull request is reviewed on
-# __SUBDOMAIN__-acc.shelly-nas.nl (acc.yml), and merging it is the release.
+# Every push to main is deployed straight to production; there is no
+# acceptance environment, so the push is the release.
 #
 # The images are tagged with the commit and with latest; production pins the
 # commit, so what runs is always a known commit and a rollback is deploying an
@@ -32,9 +32,6 @@ on:
 permissions:
   # Write: deploy-production.yml tags the release and creates the GitHub release.
   contents: write
-  # Lets deploy-production.yml look up the merged pull request of the commit
-  # on acc, so acc is also torn down after a squash or rebase merge.
-  pull-requests: read
 
 # Deploys run one at a time and in order; a newer push waits instead of
 # cancelling a deploy halfway.
@@ -93,9 +90,6 @@ jobs:
       release: ${{ needs.version.outputs.release == 'true' }}
       # Must match the external volume in docker-compose.prod.yml.
       persistent_volumes: __APP__-db-data
-      # Fallback teardown of acc once its commit is in production (acc.yml
-      # already removes it when the pull request closes).
-      acc_directory: /volume1/docker/__APP__-acc
     secrets:
       registry_username: ${{ vars.REGISTRY_USERNAME }}
       registry_password: ${{ secrets.REGISTRY_PASSWORD }}

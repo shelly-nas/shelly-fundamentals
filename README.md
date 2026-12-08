@@ -18,7 +18,7 @@ plugins/shelly-fundamentals/
 │   ├── stack-voorkeuren/              React/Vite, Node/Fastify (Python voor lokaal ML), Postgres, npm
 │   ├── docker-traefik/                compose lokaal + prod, Dockerfiles, nginx, Traefik-labels
 │   │   └── templates/
-│   ├── release-deploy/                CI, acc per PR, deploy bij merge, productiedata-volume
+│   ├── release-deploy/                CI, deploy bij elke push naar main, productiedata-volume
 │   │   └── templates/
 │   ├── database-migraties/            init.sql, seed, genummerde migraties
 │   ├── conventional-commits/          commitformaat voor main
@@ -30,7 +30,7 @@ plugins/shelly-fundamentals/
 │   └── logo-stijl/                    logo/favicon: wit object, zwarte rand en 3D-rand, beitelstift-letter
 │       └── scripts/logo.py            maakt SVG, vergelijkingsplaten en de complete faviconset
 ├── commands/nieuwe-app.md             /nieuwe-app: zet een complete app op
-├── commands/klaar.md                  /klaar: verificatie, review, commit en PR
+├── commands/klaar.md                  /klaar: verificatie, review, commit en push naar main
 └── app-template/                      CLAUDE.md en .claude/settings.json voor app-repo's
 ```
 

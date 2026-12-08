@@ -1,6 +1,6 @@
 ---
 name: shelly-review
-description: Review van een wijziging in een shelly-nas app (TypeScript, React, Fastify, PostgreSQL) op beveiliging, correctheid, foutafhandeling en de shelly-nas afspraken (env-variabelen, migraties, acc/prod, commits). Gebruik voor een PR, als gevraagd wordt om een review, of in /klaar.
+description: Review van een wijziging in een shelly-nas app (TypeScript, React, Fastify, PostgreSQL) op beveiliging, correctheid, foutafhandeling en de shelly-nas afspraken (env-variabelen, migraties, prod, commits). Gebruik voor een PR, als gevraagd wordt om een review, of in /klaar.
 ---
 
 # Review
@@ -39,16 +39,15 @@ een test voordat je het meldt.
 
 ## 3. Hoog: shelly-nas afspraken
 
-- Een nieuwe env-variabele staat op alle vijf plekken: `docker-compose.prod.yml`, `docker-compose.acc.yml`,
-  `env_file_content` in `deploy.yml` en `acc.yml`, en `.env.example` (skill `release-deploy`).
-- `docker-compose.acc.yml` loopt gelijk met prod, op namen, host en databaseopslag na.
+- Een nieuwe env-variabele staat op alle drie de plekken: `docker-compose.prod.yml`,
+  `env_file_content` in `deploy.yml`, en `.env.example` (skill `release-deploy`).
 - Een schemawijziging na de eerste productiedeploy is een idempotente, additieve migratie met de
   volgende vrije `NNN_`, en `init.sql` is in dezelfde commit bijgewerkt (skill `database-migraties`).
 - API-aanroepen in de client gaan naar het relatieve pad `/api/...`; `GET /api/health` werkt nog.
 - De app blijft een web-app voor het beginscherm (skill `web-app`): manifest en `index.html`-meta
   intact, `UpdatePrompt` en `AppVersion` gemonteerd, `index.html` en manifest `no-cache` in nginx,
   geen service worker zolang de apps op http draaien, en een sessie nooit in een cache.
-- Commitberichten en PR-titel zijn Conventional Commits, met `!` en migratiepad bij een breaking change.
+- Commitberichten (en een eventuele PR-titel) zijn Conventional Commits, met `!` en migratiepad bij een breaking change.
 - UI volgt de tokens en componenten van `design-richtlijnen`: geen losse kleuren, en elementen zijn met het
   toetsenbord bereikbaar, met labels bij invoervelden.
 
@@ -68,4 +67,4 @@ Per bevinding één regel, de ernstigste eerst:
 ```
 
 Sluit af met `Geen blokkerende bevindingen`, of met het aantal kritieke en hoge punten. Kritieke en hoge
-punten los je op vóór de PR. Raakt de wijziging authenticatie of betalingen, draai dan ook `/security-review`.
+punten los je op vóór de push naar `main`. Raakt de wijziging authenticatie of betalingen, draai dan ook `/security-review`.

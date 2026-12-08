@@ -84,5 +84,5 @@ Test FastAPI-routes met `TestClient`, net als `app.inject()` bij Node.
 
 Zet de drempel niet ineens op 80%, want dan faalt CI meteen voor iedereen. Zet hem eerst op `'0'`: CI meet dan
 en rapporteert zonder te falen. Neem daarna het laagste van de vier gemeten percentages, naar beneden afgerond,
-als drempel, en verhoog hem bij elke PR die tests toevoegt, tot 80%.
+als drempel, en verhoog hem bij elke wijziging die tests toevoegt, tot 80%.
 Nieuwe of gewijzigde code test je altijd volgens de cyclus hierboven.

@@ -39,7 +39,7 @@ Regels:
 - **Additief**: voeg kolommen en tabellen toe, maar drop of hernoem geen kolom die de vorige deploy nog
   gebruikt. Een rollback zet een oudere server tegen het nieuwere schema, en die moet dan blijven werken.
 - Een destructieve wijziging is een bewuste stap in twee deploys: eerst stopt de code met het gebruiken
-  van de kolom, pas in een latere PR verdwijnt de kolom. Markeer het als `feat!:` en beschrijf het migratiepad.
+  van de kolom, pas in een latere deploy verdwijnt de kolom. Markeer het als `feat!:` en beschrijf het migratiepad.
 - Migratie en code die hem nodig heeft gaan in **één commit**.
 
 ## Schema: typen, constraints en indexen

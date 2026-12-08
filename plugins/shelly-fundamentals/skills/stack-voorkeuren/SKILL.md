@@ -72,7 +72,7 @@ lokale embeddings, of zware data-analyse met pandas of numpy.
 ### Voor beide backends
 - Luistert op poort **3000** (env `SERVER_PORT`), zodat nginx, Traefik en compose identiek blijven.
 - Alle routes onder `/api`. Er is altijd een `GET /api/health` die 200 geeft en de versie meldt
-  (`APP_VERSION`: de releaseversie `X.Y.Z`, of de commit vóór de eerste release en op acc; lokaal de
+  (`APP_VERSION`: de releaseversie `X.Y.Z`, of de commit vóór de eerste release; lokaal de
   versie uit `package.json`);
   de healthcheck in productie hangt daarvan af.
 - Databaseconfig via `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.
@@ -93,9 +93,9 @@ lokale embeddings, of zware data-analyse met pandas of numpy.
 ## Gerelateerde skills
 
 - `docker-traefik`: compose-bestanden, Dockerfiles en Traefik-labels
-- `release-deploy`: de GitHub Actions-workflows, acc per PR, direct naar productie bij een merge, en de persistente productiedata
+- `release-deploy`: de GitHub Actions-workflows, direct naar productie bij elke push naar `main`, en de persistente productiedata
 - `database-migraties`: wijzigingen aan het schema
 - `conventional-commits`: commitberichten
 - `design-richtlijnen`: huisstijl (Web App Template), tokens, componenten, schermpatronen en het optionele MUI-thema
 - `backend-patronen`: routes, validatie, foutformaat, foutafhandeling en queries in de Fastify-server
-- `testen`, `verificatie` en `shelly-review`: test-first met 80% coverage, controleren voor "klaar", en review; `/klaar` bundelt ze tot een PR
+- `testen`, `verificatie` en `shelly-review`: test-first met 80% coverage, controleren voor "klaar", en review; `/klaar` bundelt ze tot een push naar `main`
