@@ -10,7 +10,8 @@ description: Build- en deploypijplijn van shelly-nas apps: elke push naar main g
 1. **Commit en push direct naar `main`.** Er is geen acceptatieomgeving en een PR of goedkeuring is
    niet nodig.
 2. **Een push naar `main` is releasen.** Elke push naar `main` bouwt de images, getagd met de commit
-   (en `latest`), en deployt ze direct naar productie met `IMAGE_TAG=<commit>`.
+   (en `latest`), draait tegelijk de CI, en deployt pas naar productie met `IMAGE_TAG=<commit>` als de
+   CI geslaagd is. Faalt een test, dan blijft de vorige versie draaien.
 3. **Controleer vóór de push** (skill `verificatie`): typecheck, lint, tests en build. Wat op `main`
    komt, staat een paar minuten later live.
 
@@ -160,6 +161,11 @@ Komt er een nieuwe omgevingsvariabele bij de server? Voeg hem dan op **alle** pl
 ## CI
 
 CI draait op elke push en elke PR (met `concurrency`, zodat een nieuwere push de lopende run annuleert).
+Op `main` draait hij niet zelfstandig: `deploy.yml` roept `ci.yml` aan (`workflow_call`) en de
+`deploy`-job heeft `needs: [ci, ...]`, dus de deploy wacht op de tests. De images bouwen intussen al.
+Zet daarom in `ci.yml` `branches-ignore: [main]` op `push` en `workflow_call:` erbij, en gebruik
+`group: ci-${{ github.workflow }}-${{ github.ref }}` als concurrency-groep (zie `templates/ci.yml`).
+Werkt de CI met secrets, geef die dan door met `secrets: inherit` op de `ci`-job.
 Bij een Node-backend doet `shared-workflows/ci-node-postgres.yml` dit allemaal; de app geeft alleen de
 inputs mee (`templates/ci.yml`). Minimaal:
 - typecheck en tests van client en server
